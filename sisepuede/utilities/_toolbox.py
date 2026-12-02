@@ -1937,6 +1937,56 @@ def get_df_from_path(
 
 
 
+def get_df_sum_fields_from_grouping_df(
+    df: pd.DataFrame,
+    df_map: pd.DataFrame,
+    field_components: str,
+    field_group: str,
+    delim: str = "|",
+    **kwargs,
+) -> pd.DataFrame:
+    """Using groups specifed in a DataFrame, create new DataFrame as sum of 
+        others.
+
+    Function Arguments
+    ------------------
+    df : pd.DataFrame
+        DataFrame to add fields to
+    df_map : Union[Dict[str, List[str]], pd.DataFrame]
+        Dictionary mapping new fields (keys) to groups of fields to sum over to 
+        define it (values)
+    field_components : str
+        Field in df_map to use for extracting component fields
+    field_group : str
+        Field in df_map to use for grouping
+        
+    Keyword Arguments
+    -----------------
+    delim : str
+        Delimiter used to split fields in df_map[field_components]
+    **kwargs :
+        Passed to get_sum_fields_from_group()
+    """
+
+    dict_map = get_map_from_df_by_delimiter(
+        df_map,
+        field_group,
+        field_components,
+        delim = delim,
+        sort_values = False,
+    )
+
+    
+    df_out = get_sum_fields_from_group(
+        df,
+        dict_map,
+        **kwargs
+    )
+    
+    return df_out
+
+
+
 def get_dict_from_lines(
     lines: List[str],
     splitter: Union[str, None] = None
@@ -2087,6 +2137,53 @@ def get_index_fields_count(
 
 
 
+def get_map_from_df_by_delimiter(
+    df_map: pd.DataFrame,
+    field_key: str,
+    field_values: str,
+    delim: str = "|",
+    sort_values: bool = False,
+) -> Dict[Any, List[str]]:
+    """Using a field of values, build a dictionary mapping those values to lists of 
+        elements, defined in field_values, that are split by delimiter delim
+
+    Function Arguments
+    ------------------
+    df_map : Union[Dict[str, List[str]], pd.DataFrame]
+        Dictionary mapping new fields (keys) to values joined by delimiter delim
+    field_key : str
+        Field in df_map to use as key
+    field_values : str
+        Field in df_map to use for extracting values that are split
+    
+        
+    Keyword Arguments
+    -----------------
+    delim : str
+        Delimiter used to split fields in df_map[field_values]
+    sort_value : bool
+        Sort the resulting value lists?
+    **kwargs :
+        Passed to get_sum_fields_from_group()
+    """
+
+    dict_out = {}
+    
+    for _, row in df_map.iterrows():
+        # key
+        k = str(row[field_key])
+
+        # values
+        vals = str(row[field_values]).split(delim)
+        if sort_values: vals.sort()
+        
+        dict_out.update({k: vals, })
+
+    
+    return dict_out
+
+
+
 def get_repeating_vec_element_inds(
     inds: Union[list, np.ndarray],
     n_elements: int,
@@ -2139,6 +2236,66 @@ def get_repeating_vec_element_inds(
     ).transpose().flatten()
 
     return inds_ext
+
+
+
+def get_sum_fields_from_group(
+    df: pd.DataFrame,
+    dict_map_to_fields: Dict[str, List[str]],
+    fields_index: Union[List[str], None] = None,
+    return_as_original: bool = False,
+) -> pd.DataFrame:
+    """Using groups specifed in dict_map_to_fields, create new DataFrame as sum of 
+        others.
+
+    Function Arguments
+    ------------------
+    df : pd.DataFrame
+        DataFrame to add fields to
+    dict_map_to_fields : Union[Dict[str, List[str]], pd.DataFrame]
+        Dictionary mapping new fields (keys) to groups of fields to sum over to 
+        define it (values)
+        
+    Keyword Arguments
+    -----------------
+    fields_index : Union[List[str], None]
+        Optional field to specify 
+    return_as_original : bool
+        If True, returns the original data frame with new values
+    """
+ 
+    df_new = []
+    fields_new = []
+    
+    for k, v in dict_map_to_fields.items():
+        if not islistlike(v): continue
+        fields = [x for x in df if x in v]
+        
+        series = df[fields].sum(axis = 1, )
+        df_new.append(series, )
+        fields_new.append(k, )
+
+    df_new = pd.concat(df_new, axis = 1, )
+    df_new.columns = fields_new
+
+    # return as original?
+    df_concat = (
+        df 
+        if return_as_original 
+        else (
+            df.get([x for x in df if x in fields_index])
+            if islistlike(fields_index)
+            else None
+        )
+    )
+    
+    df_out = (
+        pd.concat([df_concat, df_new], axis = 1, )
+        if df_concat is not None
+        else df_new
+    )
+    
+    return df_out
 
 
 
