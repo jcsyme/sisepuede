@@ -71,4 +71,6 @@ vignettes/*.pdf
 /sisepuede/julia/Manifest.toml
 /sisepuede/julia/lock.pid
 /sisepuede/julia/pyjuliapkg/meta.json
+/sisepuede/lock.pid
+/sisepuede/meta.json
 
