@@ -62,13 +62,14 @@ setup(
             "attributes/**",
             "docs/**",
             "julia/**",
+            "juliapkg.json",
             "ref/**",
             "sisepuede_config.yaml"
         ]
     },
     #python_requires = py_version,
     url = "http://github.com/jcsyme/sisepuede",
-    version = "2.0.0",
+    version = "2.0.1",
     zip_safe = False
 )
 
