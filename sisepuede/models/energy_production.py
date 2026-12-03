@@ -433,7 +433,7 @@ class EnergyProduction:
         """Initialize the julia environment
         """
         # ensure that the environment that includes juliapkg.json is set, then import
-        os.environ["PYTHON_JULIAPKG_PROJECT"] = self.dir_jl
+        #os.environ["PYTHON_JULIAPKG_PROJECT"] = self.dir_jl
         import juliapkg
         return None
 
