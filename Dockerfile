@@ -36,7 +36,7 @@ RUN /venv/bin/conda-unpack
 
 ##  (2) COPY TO JULIA BUILD
 
-FROM julia:1.11.5-bullseye AS final
+FROM julia:1.13.0 AS final
 COPY --from=build /venv /venv
 WORKDIR /sisepuede
 
@@ -48,10 +48,11 @@ RUN apt-get update \
 # ADD JULIA TO PYTHON
 SHELL ["/bin/bash", "-c"]
 RUN source /venv/bin/activate \
-    && pip install juliacall==0.9.25 \
-    && pip install juliapkg==0.1.17 \
-    && pip install git+https://github.com/jcsyme/sisepuede.git@76af0fcc8f734bf9e3d1b12fc3f3f9f1733fc099
-    
+    && pip install juliacall==0.9.35 \
+    && pip install juliapkg==0.1.26 \
+    && pip install git+https://github.com/jcsyme/sisepuede.git@7caf432dead09b936eba0ca8bca036339ab4a373 \
+    && pip install git+https://github.com/sisepuede-framework/costs_benefits_ssp.git@main \
+
 # import after installation to ensure julia is installed
 RUN source /venv/bin/activate \
     && python -c "import sisepuede.manager.sisepuede_file_structure as sfs; \

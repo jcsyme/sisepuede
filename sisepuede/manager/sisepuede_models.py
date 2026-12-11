@@ -26,6 +26,12 @@ import sisepuede.utilities._toolbox as sf
 # INITIALIZE UUID
 _MODULE_UUID = "054201F6-8FBE-4DFF-A726-6D36CDFEADB7"
 
+# sectoral model names
+_NAME_SECTORAL_MODEL_AFOLU = "AFOLU"
+_NAME_SECTORAL_MODEL_CE = "Circular Economy"
+_NAME_SECTORAL_MODEL_ENERGY = "Energy"
+_NAME_SECTORAL_MODEL_IPPU = "IPPU"
+
 
 
 ####################
@@ -33,9 +39,11 @@ _MODULE_UUID = "054201F6-8FBE-4DFF-A726-6D36CDFEADB7"
 ####################
 
 class SISEPUEDEModels:
-    """Instantiate models for SISEPUEDE. 
+    """Instantiate models for SISEPUEDE. Manages the SISEPUEDE Dag using the 
+        project() method.
 
     NOTE: Calling this object calls the project() method to run models.
+    
 
     Initialization Arguments
     ------------------------
@@ -570,7 +578,7 @@ class SISEPUEDEModels:
         
         ##  1. Run AFOLU and collect output
 
-        if "AFOLU" in models_run:
+        if _NAME_SECTORAL_MODEL_AFOLU in models_run:
 
             self._log("Running AFOLU model", type_log = "info")
 
@@ -584,11 +592,11 @@ class SISEPUEDEModels:
 
         ##  2. Run CircularEconomy and collect output - requires AFOLU to run integrated
 
-        if "Circular Economy" in models_run:
+        if _NAME_SECTORAL_MODEL_CE in models_run:
 
             self._log("Running CircularEconomy model", type_log = "info")
 
-            if run_integrated and set(["AFOLU"]).issubset(set_models_run):
+            if run_integrated and set([_NAME_SECTORAL_MODEL_AFOLU]).issubset(set_models_run):
                 df_input_data = self.model_attributes.transfer_df_variables(
                     df_input_data,
                     df_return[0],
@@ -611,11 +619,11 @@ class SISEPUEDEModels:
 
         ##  3. Run IPPU and collect output
 
-        if "IPPU" in models_run:
+        if _NAME_SECTORAL_MODEL_IPPU in models_run:
 
             self._log("Running IPPU model", type_log = "info")
 
-            if run_integrated and set(["Circular Economy"]).issubset(set_models_run):
+            if run_integrated and set([_NAME_SECTORAL_MODEL_CE]).issubset(set_models_run):
                 df_input_data = self.model_attributes.transfer_df_variables(
                     df_input_data,
                     df_return[0],
@@ -624,7 +632,7 @@ class SISEPUEDEModels:
                 
             
             # get biomass overwrites of HWP variables--only what is specified
-            if run_integrated and set(["AFOLU"]).issubset(set_models_run):
+            if run_integrated and set([_NAME_SECTORAL_MODEL_AFOLU]).issubset(set_models_run):
                 df_input_data = self.model_attributes.transfer_df_variables(
                     df_input_data,
                     df_return[0],
@@ -654,14 +662,14 @@ class SISEPUEDEModels:
         
         ##  4. Run Non-Fuel Production Energy (excluding Fugitive Emissions) and collect output
 
-        if "Energy" in models_run:
+        if _NAME_SECTORAL_MODEL_ENERGY in models_run:
 
             self._log(
                 "Running Energy model (EnergyConsumption without Fugitive Emissions)", 
                 type_log = "info",
             )
             
-            if run_integrated and set(["IPPU", "AFOLU"]).issubset(set_models_run):
+            if run_integrated and set([_NAME_SECTORAL_MODEL_IPPU, _NAME_SECTORAL_MODEL_AFOLU]).issubset(set_models_run):
                 df_input_data = self.model_attributes.transfer_df_variables(
                     df_input_data,
                     df_return[0],
@@ -697,14 +705,14 @@ class SISEPUEDEModels:
 
         ##  5. Run Fuel Production and collect output
 
-        if ("Energy" in models_run) and include_nemo_fuel_production and self.allow_electricity_run:
+        if (_NAME_SECTORAL_MODEL_ENERGY in models_run) and include_nemo_fuel_production and self.allow_electricity_run:
             
             self._log(
                 "Running Energy model (Electricity and Fuel Production: trying to call Julia)", 
                 type_log = "info",
             )
 
-            if run_integrated and set(["Circular Economy", "AFOLU"]).issubset(set_models_run):
+            if run_integrated and set([_NAME_SECTORAL_MODEL_CE, _NAME_SECTORAL_MODEL_AFOLU]).issubset(set_models_run):
                 df_input_data = self.model_attributes.transfer_df_variables(
                     df_input_data,
                     df_return[0],
@@ -750,13 +758,13 @@ class SISEPUEDEModels:
         
         ##  6. Add fugitive emissions from Non-Electric Energy and collect output
 
-        if "Energy" in models_run:
+        if _NAME_SECTORAL_MODEL_ENERGY in models_run:
             self._log(
                 "Running Energy (Fugitive Emissions)", 
                 type_log = "info",
             )
 
-            if run_integrated and set(["IPPU", "AFOLU"]).issubset(set_models_run):
+            if run_integrated and set([_NAME_SECTORAL_MODEL_IPPU, _NAME_SECTORAL_MODEL_AFOLU]).issubset(set_models_run):
                 df_input_data = self.model_attributes.transfer_df_variables(
                     df_input_data,
                     df_return[0],
