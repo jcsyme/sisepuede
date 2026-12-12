@@ -1,3 +1,17 @@
+# Copyright 2023-2027 James Syme
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+#     http://apache.org
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 """Simple tree structure for mapping inventories. Includes summation groups by
 
 """
@@ -133,6 +147,7 @@ def get_inventory_tree_sum_dfs(
             include_memo = include_memo,
         )
 
+        
         for k, v in dict_out.items():
             if k in dict_sum.keys():
                 dict_sum[k] += v
