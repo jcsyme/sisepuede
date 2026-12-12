@@ -34,9 +34,10 @@ if os.path.isfile(fp_requirements):
 setup(
     author = "James Syme",
     author_email = "jsyme@tec.mx",
-    description = "SImulation of SEctoral Pathways and Uncertainty Exploration for DEcarbonization is a multi-sector, integrated emission accounting and modeling framework for evalauting decarboniation policies under uncertainty.",
+    description = "SImulation of SEctoral Pathways and Uncertainty Exploration for DEcarbonization is a multi-sector, integrated emission accounting and modeling framework for evalauting decarbonization policies under uncertainty. See https://sisepuede.readthedocs.io/latest for a complete description of the system.",
     include_package_data = True,
-    license = "MIT",
+    license = "Apache-2.0",
+    license_files = ["LICENSE"],
     name = "SISEPUEDE",
     packages = [
         "sisepuede",
@@ -70,7 +71,7 @@ setup(
     #python_requires = py_version,
     url = "http://github.com/jcsyme/sisepuede",
     version = "2.0.1",
-    zip_safe = False
+    zip_safe = False,
 )
 
 
